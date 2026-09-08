@@ -291,889 +291,189 @@ const Contact = () => {
   }, []);
 
   // --------------------------------------------------
-  // Create formatted HTML email
-  // --------------------------------------------------
-  const createHtmlMessage = useCallback(
-    (visitor, browserInfo) => {
-      const safeName = escapeHtml(form.name);
-      const safeEmail = escapeHtml(form.email);
-      const safeMessage = escapeHtml(
-        form.message
-      ).replace(/\n/g, "<br />");
 
-      const safe = (value) =>
-        escapeHtml(value ?? "N/A");
-
-      const location = [
-        visitor.city,
-        visitor.region,
-        visitor.country,
-      ]
-        .filter(Boolean)
-        .join(", ");
-
-      return `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>New Portfolio Contact</title>
-</head>
-
-<body style="
-  margin: 0;
-  padding: 30px 15px;
-  background: #f3f4f6;
-  font-family: Arial, Helvetica, sans-serif;
-  color: #1f2937;
-">
-
-  <div style="
-    max-width: 760px;
-    margin: 0 auto;
-    background: #ffffff;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid #e5e7eb;
-  ">
-
-    <!-- HEADER -->
-    <div style="
-      background: #111827;
-      padding: 28px 30px;
-      color: #ffffff;
-    ">
-
-      <div style="
-        font-size: 13px;
-        color: #9ca3af;
-        margin-bottom: 8px;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-      ">
-        Portfolio Contact Form
-      </div>
-
-      <h1 style="
-        margin: 0;
-        font-size: 25px;
-        line-height: 1.3;
-      ">
-        New Message Received
-      </h1>
-
-      <p style="
-        margin: 10px 0 0;
-        color: #d1d5db;
-        font-size: 14px;
-      ">
-        Someone has contacted you through your portfolio.
-      </p>
-
-    </div>
-
-
-    <!-- SENDER -->
-    <div style="padding: 28px 30px;">
-
-      <h2 style="
-        margin: 0 0 18px;
-        font-size: 18px;
-        color: #111827;
-      ">
-        Sender Information
-      </h2>
-
-      <table style="
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 14px;
-      ">
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            width: 160px;
-            color: #6b7280;
-            font-weight: 600;
-            vertical-align: top;
-          ">
-            Name
-          </td>
-
-          <td style="
-            padding: 10px 0;
-            color: #111827;
-          ">
-            ${safeName}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Email
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            <a
-              href="mailto:${safeEmail}"
-              style="
-                color: #2563eb;
-                text-decoration: none;
-              "
-            >
-              ${safeEmail}
-            </a>
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            IP Address
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            ${safe(visitor.ip)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Location
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            ${safe(location || "N/A")}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Coordinates
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            ${safe(visitor.loc)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Postal Code
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            ${safe(visitor.postal)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Organization / ISP
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            ${safe(visitor.org)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Hostname
-          </td>
-
-          <td style="
-            padding: 10px 0;
-            word-break: break-word;
-          ">
-            ${safe(visitor.hostname)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 10px 0;
-            color: #6b7280;
-            font-weight: 600;
-          ">
-            Timezone
-          </td>
-
-          <td style="
-            padding: 10px 0;
-          ">
-            ${safe(
-              visitor.timezone ||
-                browserInfo.timezone
-            )}
-          </td>
-        </tr>
-
-      </table>
-
-    </div>
-
-
-    <!-- MESSAGE -->
-    <div style="
-      padding: 0 30px 28px;
-    ">
-
-      <h2 style="
-        margin: 0 0 18px;
-        font-size: 18px;
-        color: #111827;
-      ">
-        Message
-      </h2>
-
-      <div style="
-        background: #f9fafb;
-        border: 1px solid #e5e7eb;
-        border-left: 4px solid #6366f1;
-        border-radius: 6px;
-        padding: 18px 20px;
-        font-size: 15px;
-        line-height: 1.7;
-        color: #374151;
-        word-break: break-word;
-      ">
-        ${safeMessage}
-      </div>
-
-    </div>
-
-
-    <!-- BROWSER -->
-    <div style="
-      padding: 28px 30px;
-      border-top: 1px solid #e5e7eb;
-      background: #fafafa;
-    ">
-
-      <h2 style="
-        margin: 0 0 18px;
-        font-size: 18px;
-        color: #111827;
-      ">
-        Browser & Device
-      </h2>
-
-      <table style="
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-      ">
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Browser
-          </td>
-          <td style="padding: 8px 0; word-break: break-word;">
-            ${safe(browserInfo.browser)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Platform
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.platform)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Mobile Device
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.mobile)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Language
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.language)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Preferred Languages
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.languages)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Screen Resolution
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.screenResolution)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Available Screen
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(
-              browserInfo.availableScreenResolution
-            )}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Browser Viewport
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.viewport)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Device Pixel Ratio
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.pixelRatio)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            CPU Cores
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.cpuCores)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Device Memory
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.deviceMemory)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Color Depth
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.colorDepth)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Cookies Enabled
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.cookiesEnabled)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Online
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.online)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Do Not Track
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.doNotTrack)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Connection
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.connectionType)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Effective Connection
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.effectiveConnection)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Connection Speed
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.connectionSpeed)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Connection RTT
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.connectionRtt)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Data Saver
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.dataSaver)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Timezone
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.timezone)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            Local Time
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.localTime)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">
-            UTC Time
-          </td>
-          <td style="padding: 8px 0;">
-            ${safe(browserInfo.utcTime)}
-          </td>
-        </tr>
-
-      </table>
-
-    </div>
-
-
-    <!-- WEBSITE CONTEXT -->
-    <div style="
-      padding: 28px 30px;
-      border-top: 1px solid #e5e7eb;
-    ">
-
-      <h2 style="
-        margin: 0 0 18px;
-        font-size: 18px;
-        color: #111827;
-      ">
-        Website Context
-      </h2>
-
-      <table style="
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 13px;
-      ">
-
-        <tr>
-          <td style="
-            padding: 8px 0;
-            width: 160px;
-            font-weight: 600;
-            color: #6b7280;
-            vertical-align: top;
-          ">
-            Page URL
-          </td>
-
-          <td style="
-            padding: 8px 0;
-            word-break: break-all;
-          ">
-            ${safe(browserInfo.pageUrl)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 8px 0;
-            font-weight: 600;
-            color: #6b7280;
-            vertical-align: top;
-          ">
-            Referrer
-          </td>
-
-          <td style="
-            padding: 8px 0;
-            word-break: break-all;
-          ">
-            ${safe(browserInfo.referrer)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 8px 0;
-            font-weight: 600;
-            color: #6b7280;
-          ">
-            Origin
-          </td>
-
-          <td style="
-            padding: 8px 0;
-            word-break: break-all;
-          ">
-            ${safe(browserInfo.origin)}
-          </td>
-        </tr>
-
-
-        <tr>
-          <td style="
-            padding: 8px 0;
-            font-weight: 600;
-            color: #6b7280;
-          ">
-            Path
-          </td>
-
-          <td style="
-            padding: 8px 0;
-            word-break: break-all;
-          ">
-            ${safe(browserInfo.pathname)}
-          </td>
-        </tr>
-
-      </table>
-
-    </div>
-
-
-    <!-- USER AGENT -->
-    <div style="
-      padding: 24px 30px;
-      background: #111827;
-      color: #ffffff;
-    ">
-
-      <div style="
-        font-size: 12px;
-        color: #9ca3af;
-        margin-bottom: 8px;
-      ">
-        USER AGENT
-      </div>
-
-      <div style="
-        font-size: 12px;
-        line-height: 1.6;
-        word-break: break-all;
-        color: #d1d5db;
-      ">
-        ${safe(browserInfo.userAgent)}
-      </div>
-
-    </div>
-
-
-    <!-- FOOTER -->
-    <div style="
-      padding: 18px 30px;
-      background: #f3f4f6;
-      color: #6b7280;
-      font-size: 11px;
-      text-align: center;
-    ">
-      Automatically generated by your portfolio contact form.
-    </div>
-
-  </div>
-
-</body>
-</html>
-      `;
-    },
-    [escapeHtml, form.email, form.message, form.name]
-  );
 
   // --------------------------------------------------
   // Submit
   // --------------------------------------------------
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (isLoading) {
-      return;
-    }
+  if (isLoading) return;
 
-    setIsLoading(true);
-    setCurrentAnimation("hit");
+  setIsLoading(true);
+  setCurrentAnimation("hit");
 
-    try {
-      const browserInfo = getBrowserInfo();
-      const visitor = userInfo || {};
+  try {
+    const browserInfo = getBrowserInfo();
+    const visitor = userInfo || {};
 
-      const htmlMessage = createHtmlMessage(
-        visitor,
-        browserInfo
-      );
+    await emailjs.send(
+      import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
+      import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+      {
+        // -----------------------------
+        // Sender
+        // -----------------------------
+        sender_name: form.name,
+        sender_email: form.email,
 
-      await emailjs.send(
-        import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-        {
-          // ------------------------------------------
-          // Sender
-          // ------------------------------------------
-          from_name: form.name,
-          from_email: form.email,
+        // EmailJS header
+        from_name: form.name,
+        from_email: form.email,
+        reply_to: form.email,
 
-          // THIS IS THE IMPORTANT PART
-          // Gmail's Reply button will use this.
-          reply_to: form.email,
+        // -----------------------------
+        // Receiver
+        // -----------------------------
+        to_name: "Akshat",
+        to_email:
+          import.meta.env.VITE_APP_OWNER_EMAIL_ID,
 
-          // ------------------------------------------
-          // Recipient
-          // ------------------------------------------
-          to_name: "Akshat",
-          to_email:
-            import.meta.env.VITE_APP_OWNER_EMAIL_ID,
+        // -----------------------------
+        // Message
+        // -----------------------------
+        message: form.message,
 
-          // ------------------------------------------
-          // Main email body
-          // ------------------------------------------
-          message: htmlMessage,
+        // -----------------------------
+        // IP / Location
+        // -----------------------------
+        ip_address: visitor.ip || "N/A",
+        city: visitor.city || "N/A",
+        region: visitor.region || "N/A",
+        country: visitor.country || "N/A",
+        postal: visitor.postal || "N/A",
+        coordinates: visitor.loc || "N/A",
+        organization: visitor.org || "N/A",
+        hostname: visitor.hostname || "N/A",
 
-          // ------------------------------------------
-          // Individual variables
-          // Useful if you want to use them
-          // separately in EmailJS later.
-          // ------------------------------------------
-          sender_name: form.name,
-          sender_email: form.email,
+        // -----------------------------
+        // Browser
+        // -----------------------------
+        browser: browserInfo.browser,
+        user_agent: browserInfo.userAgent,
+        platform: browserInfo.platform,
+        mobile: browserInfo.mobile,
 
-          ip_address: visitor.ip || "N/A",
-          city: visitor.city || "N/A",
-          region: visitor.region || "N/A",
-          country: visitor.country || "N/A",
-          postal: visitor.postal || "N/A",
-          coordinates: visitor.loc || "N/A",
-          organization: visitor.org || "N/A",
-          hostname: visitor.hostname || "N/A",
+        language: browserInfo.language,
+        languages: browserInfo.languages,
 
-          browser: browserInfo.browser,
-          user_agent: browserInfo.userAgent,
-          platform: browserInfo.platform,
-          mobile: browserInfo.mobile,
+        // -----------------------------
+        // Screen
+        // -----------------------------
+        screen_resolution:
+          browserInfo.screenResolution,
 
-          language: browserInfo.language,
-          languages: browserInfo.languages,
+        available_screen:
+          browserInfo.availableScreenResolution,
 
-          screen_resolution:
-            browserInfo.screenResolution,
+        viewport: browserInfo.viewport,
 
-          available_screen:
-            browserInfo.availableScreenResolution,
+        pixel_ratio:
+          browserInfo.pixelRatio,
 
-          viewport: browserInfo.viewport,
+        color_depth:
+          browserInfo.colorDepth,
 
-          pixel_ratio:
-            browserInfo.pixelRatio,
+        // -----------------------------
+        // Hardware
+        // -----------------------------
+        cpu_cores:
+          browserInfo.cpuCores,
 
-          cpu_cores:
-            browserInfo.cpuCores,
+        device_memory:
+          browserInfo.deviceMemory,
 
-          device_memory:
-            browserInfo.deviceMemory,
+        // -----------------------------
+        // Browser state
+        // -----------------------------
+        cookies_enabled:
+          browserInfo.cookiesEnabled,
 
-          color_depth:
-            browserInfo.colorDepth,
+        online:
+          browserInfo.online,
 
-          cookies_enabled:
-            browserInfo.cookiesEnabled,
+        do_not_track:
+          browserInfo.doNotTrack,
 
-          online:
-            browserInfo.online,
+        // -----------------------------
+        // Network
+        // -----------------------------
+        connection_type:
+          browserInfo.connectionType,
 
-          do_not_track:
-            browserInfo.doNotTrack,
+        effective_connection:
+          browserInfo.effectiveConnection,
 
-          connection_type:
-            browserInfo.connectionType,
+        connection_speed:
+          browserInfo.connectionSpeed,
 
-          effective_connection:
-            browserInfo.effectiveConnection,
+        connection_rtt:
+          browserInfo.connectionRtt,
 
-          connection_speed:
-            browserInfo.connectionSpeed,
+        data_saver:
+          browserInfo.dataSaver,
 
-          connection_rtt:
-            browserInfo.connectionRtt,
+        // -----------------------------
+        // Time
+        // -----------------------------
+        timezone:
+          visitor.timezone ||
+          browserInfo.timezone,
 
-          data_saver:
-            browserInfo.dataSaver,
+        local_time:
+          browserInfo.localTime,
 
-          timezone:
-            visitor.timezone ||
-            browserInfo.timezone,
+        utc_time:
+          browserInfo.utcTime,
 
-          local_time:
-            browserInfo.localTime,
+        // -----------------------------
+        // Website
+        // -----------------------------
+        page_url:
+          browserInfo.pageUrl,
 
-          utc_time:
-            browserInfo.utcTime,
+        referrer:
+          browserInfo.referrer,
+      },
+      import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+    );
 
-          page_url:
-            browserInfo.pageUrl,
+    setIsLoading(false);
 
-          referrer:
-            browserInfo.referrer,
-        },
-        import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
-      );
+    showAlert({
+      show: true,
+      text: "Thanks for the message",
+      type: "success",
+    });
 
-      // ----------------------------------------------
-      // Success
-      // ----------------------------------------------
-      setIsLoading(false);
+    alertTimeoutRef.current = setTimeout(() => {
+      hideAlert(false);
 
-      showAlert({
-        show: true,
-        text: "Thanks for the message",
-        type: "success",
+      setForm({
+        name: "",
+        email: "",
+        message: "",
       });
 
-      alertTimeoutRef.current = setTimeout(() => {
-        hideAlert(false);
-
-        setForm({
-          name: "",
-          email: "",
-          message: "",
-        });
-
-        setCurrentAnimation("idle");
-      }, 1500);
-
-    } catch (error) {
-      // ----------------------------------------------
-      // Error
-      // ----------------------------------------------
-      console.error(
-        "Failed to send contact form:",
-        error
-      );
-
-      setIsLoading(false);
       setCurrentAnimation("idle");
+    }, 1500);
+  } catch (error) {
+    console.error(
+      "Failed to send contact form:",
+      error
+    );
 
-      showAlert({
-        show: true,
-        text: "Oops! It seems your message wasn't sent successfully. Try again or mail at: toakshh@gmail.com",
-        type: "danger",
-      });
-    }
-  };
+    setIsLoading(false);
+    setCurrentAnimation("idle");
+
+    showAlert({
+      show: true,
+      text: "Oops! It seems your message wasn't sent successfully. Try again or mail at: toakshh@gmail.com",
+      type: "danger",
+    });
+  }
+};
 
   // --------------------------------------------------
   // JSX
