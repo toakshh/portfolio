@@ -1,21 +1,64 @@
-import React, {
-  Suspense,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { Canvas } from "@react-three/fiber";
 
-import Loader from "../components/Loader";
-import Fox from "../models/Fox";
-import useAlert from "../hooks/useAlert";
-import Alert from "../components/Alert";
+import { profile, socialLinks } from "../constants";
+import Reveal from "./Reveal";
+import RevealText from "./RevealText";
 
+/**
+ * Reusable form field
+ */
+const Field = ({
+  label,
+  name,
+  type = "text",
+  value,
+  onChange,
+  textarea = false,
+}) => {
+  const common =
+    "w-full bg-transparent border-b border-paper/20 py-3 text-paper text-lg placeholder-paper-faint/60 outline-none focus:border-ember transition-colors";
+
+  return (
+    <label className="block">
+      <span className="label">{label}</span>
+
+      {textarea ? (
+        <textarea
+          name={name}
+          required
+          rows={4}
+          value={value}
+          onChange={onChange}
+          placeholder="Tell me what you're building…"
+          className={`${common} resize-none mt-2`}
+        />
+      ) : (
+        <input
+          type={type}
+          name={name}
+          required
+          value={value}
+          onChange={onChange}
+          autoComplete={name === "name" ? "name" : "email"}
+          placeholder={
+            name === "name"
+              ? "Your name"
+              : "you@company.com"
+          }
+          className={`${common} mt-2`}
+        />
+      )}
+    </label>
+  );
+};
+
+/**
+ * Contact page
+ */
 const Contact = () => {
   const formRef = useRef(null);
-  const alertTimeoutRef = useRef(null);
+  const toastTimeoutRef = useRef(null);
 
   const [form, setForm] = useState({
     name: "",
@@ -23,149 +66,123 @@ const Contact = () => {
     message: "",
   });
 
-  const [isLoading, setIsLoading] = useState(false);
-  const [currentAnimation, setCurrentAnimation] = useState("idle");
-  const [userInfo, setUserInfo] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [toast, setToast] = useState(null);
+  const [userInfo, setUserInfo] = useState({});
 
-  const { alert, showAlert, hideAlert } = useAlert();
+  /**
+   * --------------------------------------------------
+   * Fetch visitor IP / location information
+   * --------------------------------------------------
+   */
+  useEffect(() => {
+    const token =
+      import.meta.env.VITE_APP_IPINFO_API_KEY;
 
-  // --------------------------------------------------
-  // Form change handler
-  // --------------------------------------------------
-  const handleChange = useCallback((e) => {
+    if (!token) {
+      console.warn(
+        "VITE_APP_IPINFO_API_KEY is not configured."
+      );
+
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchVisitorInfo = async () => {
+      try {
+        const response = await fetch(
+          `https://ipinfo.io/json?token=${token}`
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `IPInfo request failed: ${response.status}`
+          );
+        }
+
+        const data = await response.json();
+
+        if (!cancelled) {
+          setUserInfo(data);
+        }
+      } catch (error) {
+        console.warn(
+          "Unable to fetch visitor information:",
+          error
+        );
+
+        // Contact form should continue working even
+        // when the IP service is unavailable.
+        if (!cancelled) {
+          setUserInfo({});
+        }
+      }
+    };
+
+    fetchVisitorInfo();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  /**
+   * --------------------------------------------------
+   * Cleanup toast timeout
+   * --------------------------------------------------
+   */
+  useEffect(() => {
+    return () => {
+      if (toastTimeoutRef.current) {
+        clearTimeout(toastTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  /**
+   * --------------------------------------------------
+   * Form change handler
+   * --------------------------------------------------
+   */
+  const onChange = useCallback((e) => {
     const { name, value } = e.target;
 
-    setForm((prev) => ({
-      ...prev,
+    setForm((previous) => ({
+      ...previous,
       [name]: value,
     }));
   }, []);
 
-  // --------------------------------------------------
-  // Fox animations
-  // --------------------------------------------------
-  const handleFocus = useCallback(() => {
-    setCurrentAnimation("walk");
-  }, []);
-
-  const handleBlur = useCallback(() => {
-    setCurrentAnimation("idle");
-  }, []);
-
-  // --------------------------------------------------
-  // Get visitor IP / location information
-  // --------------------------------------------------
-  const getVisitorInfo = useCallback(async () => {
-    try {
-      const apiKey = import.meta.env.VITE_APP_IPINFO_API_KEY;
-
-      if (!apiKey) {
-        console.warn("IPInfo API key is not configured.");
-        setUserInfo({});
-        return;
-      }
-
-      const response = await fetch(
-        `https://ipinfo.io/json?token=${apiKey}`
-      );
-
-      if (!response.ok) {
-        throw new Error(
-          `IPInfo request failed with status ${response.status}`
-        );
-      }
-
-      const data = await response.json();
-
-      setUserInfo(data);
-    } catch (error) {
-      console.error(
-        "Error while fetching visitor details:",
-        error
-      );
-
-      // Don't prevent the contact form from working
-      // if the IP service fails.
-      setUserInfo({});
-    }
-  }, []);
-
-  // --------------------------------------------------
-  // Get visitor information on page load
-  // --------------------------------------------------
-  useEffect(() => {
-    getVisitorInfo();
-
-    return () => {
-      if (alertTimeoutRef.current) {
-        clearTimeout(alertTimeoutRef.current);
-      }
-    };
-  }, [getVisitorInfo]);
-
-  // --------------------------------------------------
-  // HTML escape helper
-  // --------------------------------------------------
-  const escapeHtml = useCallback((value = "") => {
-    return String(value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
-  }, []);
-
-  // --------------------------------------------------
-  // Collect browser/device information
-  // --------------------------------------------------
+  /**
+   * --------------------------------------------------
+   * Browser / device information
+   * --------------------------------------------------
+   */
   const getBrowserInfo = useCallback(() => {
     const screen = window.screen;
+    const connection = navigator.connection;
 
-    let connectionInfo = {
-      type: "N/A",
-      effectiveType: "N/A",
-      downlink: "N/A",
-      rtt: "N/A",
-      saveData: "N/A",
-    };
-
-    // Network Information API is not available in every browser.
-    if (navigator.connection) {
-      connectionInfo = {
-        type: navigator.connection.type || "N/A",
-        effectiveType:
-          navigator.connection.effectiveType || "N/A",
-        downlink:
-          navigator.connection.downlink !== undefined
-            ? `${navigator.connection.downlink} Mbps`
-            : "N/A",
-        rtt:
-          navigator.connection.rtt !== undefined
-            ? `${navigator.connection.rtt} ms`
-            : "N/A",
-        saveData:
-          navigator.connection.saveData !== undefined
-            ? navigator.connection.saveData
-              ? "Yes"
-              : "No"
-            : "N/A",
-      };
-    }
-
-    // navigator.userAgentData is supported in Chromium browsers.
+    /**
+     * Chromium browsers expose additional
+     * user-agent information through userAgentData.
+     */
     const userAgentData = navigator.userAgentData;
 
-    const browserBrands = userAgentData?.brands
-      ?.map((brand) => `${brand.brand} ${brand.version}`)
-      .join(", ");
+    const browserBrands =
+      userAgentData?.brands
+        ?.map(
+          (brand) =>
+            `${brand.brand} ${brand.version}`
+        )
+        .join(", ") || "N/A";
 
     return {
-      userAgent: navigator.userAgent || "N/A",
+      // Browser
+      browser: browserBrands,
 
-      browser:
-        browserBrands ||
-        navigator.appName ||
-        "N/A",
+      userAgent:
+        navigator.userAgent || "N/A",
 
       platform:
         userAgentData?.platform ||
@@ -179,13 +196,16 @@ const Contact = () => {
             : "No"
           : "N/A",
 
-      language: navigator.language || "N/A",
+      // Language
+      language:
+        navigator.language || "N/A",
 
       languages:
         navigator.languages?.length
           ? navigator.languages.join(", ")
           : "N/A",
 
+      // Browser state
       cookiesEnabled:
         navigator.cookieEnabled
           ? "Yes"
@@ -201,15 +221,22 @@ const Contact = () => {
         window.doNotTrack ||
         "N/A",
 
-      // Screen information
+      // Screen
       screenResolution:
         screen?.width && screen?.height
           ? `${screen.width} × ${screen.height}`
           : "N/A",
 
       availableScreenResolution:
-        screen?.availWidth && screen?.availHeight
+        screen?.availWidth &&
+        screen?.availHeight
           ? `${screen.availWidth} × ${screen.availHeight}`
+          : "N/A",
+
+      viewport:
+        window.innerWidth &&
+        window.innerHeight
+          ? `${window.innerWidth} × ${window.innerHeight}`
           : "N/A",
 
       colorDepth:
@@ -225,14 +252,10 @@ const Contact = () => {
       pixelRatio:
         window.devicePixelRatio || "N/A",
 
-      viewport:
-        window.innerWidth && window.innerHeight
-          ? `${window.innerWidth} × ${window.innerHeight}`
-          : "N/A",
-
-      // Hardware information
+      // Hardware
       cpuCores:
-        navigator.hardwareConcurrency || "N/A",
+        navigator.hardwareConcurrency ||
+        "N/A",
 
       deviceMemory:
         navigator.deviceMemory
@@ -240,34 +263,46 @@ const Contact = () => {
           : "N/A",
 
       // Network
-      connectionType: connectionInfo.type,
+      connectionType:
+        connection?.type || "N/A",
+
       effectiveConnection:
-        connectionInfo.effectiveType,
+        connection?.effectiveType || "N/A",
 
       connectionSpeed:
-        connectionInfo.downlink,
+        connection?.downlink !== undefined
+          ? `${connection.downlink} Mbps`
+          : "N/A",
 
       connectionRtt:
-        connectionInfo.rtt,
+        connection?.rtt !== undefined
+          ? `${connection.rtt} ms`
+          : "N/A",
 
       dataSaver:
-        connectionInfo.saveData,
+        connection?.saveData !== undefined
+          ? connection.saveData
+            ? "Yes"
+            : "No"
+          : "N/A",
 
       // Time
       timezone:
         Intl.DateTimeFormat().resolvedOptions()
           .timeZone || "N/A",
 
-      timezoneOffset:
-        `UTC${(() => {
-          const offset = -new Date().getTimezoneOffset() / 60;
+      timezoneOffset: (() => {
+        const offset =
+          -new Date().getTimezoneOffset() / 60;
 
-          if (offset === 0) return "";
+        if (offset === 0) {
+          return "UTC";
+        }
 
-          return offset > 0
-            ? `+${offset}`
-            : offset;
-        })()}`,
+        return offset > 0
+          ? `UTC+${offset}`
+          : `UTC${offset}`;
+      })(),
 
       localTime:
         new Date().toLocaleString(),
@@ -275,115 +310,181 @@ const Contact = () => {
       utcTime:
         new Date().toISOString(),
 
-      // Website information
+      // Website
       pageUrl:
         window.location.href,
-
-      referrer:
-        document.referrer || "Direct visit",
 
       origin:
         window.location.origin,
 
       pathname:
         window.location.pathname,
+
+      referrer:
+        document.referrer || "Direct visit",
     };
   }, []);
 
-  // --------------------------------------------------
-  // Submit
-  // --------------------------------------------------
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  /**
+   * --------------------------------------------------
+   * Show toast
+   * --------------------------------------------------
+   */
+  const showToast = useCallback((toastData) => {
+    if (toastTimeoutRef.current) {
+      clearTimeout(toastTimeoutRef.current);
+    }
 
-  if (isLoading) return;
+    setToast(toastData);
 
-  setIsLoading(true);
-  setCurrentAnimation("hit");
+    toastTimeoutRef.current = setTimeout(() => {
+      setToast(null);
+    }, 6000);
+  }, []);
 
-  try {
-    const browserInfo = getBrowserInfo();
-    const visitor = userInfo || {};
+  /**
+   * --------------------------------------------------
+   * Submit contact form
+   * --------------------------------------------------
+   */
+  const onSubmit = async (e) => {
+    e.preventDefault();
 
-    await emailjs.send(
-      import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-      import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-      {
-        // -----------------------------
-        // Sender
-        // -----------------------------
+    if (loading) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const browserInfo = getBrowserInfo();
+
+      const visitor = userInfo || {};
+
+      /**
+       * Keep all EmailJS variables separate.
+       *
+       * Do NOT combine metadata with message.
+       */
+      const templateParams = {
+        // ==========================================
+        // SENDER
+        // ==========================================
+
         sender_name: form.name,
         sender_email: form.email,
 
-        // EmailJS header
+        // EmailJS headers
         from_name: form.name,
         from_email: form.email,
         reply_to: form.email,
 
-        // -----------------------------
-        // Receiver
-        // -----------------------------
-        to_name: "Akshat",
-        to_email:
-          import.meta.env.VITE_APP_OWNER_EMAIL_ID,
+        // ==========================================
+        // RECEIVER
+        // ==========================================
 
-        // -----------------------------
-        // Message
-        // -----------------------------
+        to_name: profile.firstName,
+        to_email:
+          import.meta.env
+            .VITE_APP_OWNER_EMAIL_ID ||
+          profile.email,
+
+        // ==========================================
+        // MESSAGE
+        // ==========================================
+
         message: form.message,
 
-        // -----------------------------
-        // IP / Location
-        // -----------------------------
-        ip_address: visitor.ip || "N/A",
-        city: visitor.city || "N/A",
-        region: visitor.region || "N/A",
-        country: visitor.country || "N/A",
-        postal: visitor.postal || "N/A",
-        coordinates: visitor.loc || "N/A",
-        organization: visitor.org || "N/A",
-        hostname: visitor.hostname || "N/A",
+        // ==========================================
+        // IP / LOCATION
+        // ==========================================
 
-        // -----------------------------
-        // Browser
-        // -----------------------------
-        browser: browserInfo.browser,
-        user_agent: browserInfo.userAgent,
-        platform: browserInfo.platform,
-        mobile: browserInfo.mobile,
+        ip_address:
+          visitor.ip || "N/A",
 
-        language: browserInfo.language,
-        languages: browserInfo.languages,
+        city:
+          visitor.city || "N/A",
 
-        // -----------------------------
-        // Screen
-        // -----------------------------
+        region:
+          visitor.region || "N/A",
+
+        country:
+          visitor.country || "N/A",
+
+        postal:
+          visitor.postal || "N/A",
+
+        coordinates:
+          visitor.loc || "N/A",
+
+        organization:
+          visitor.org || "N/A",
+
+        hostname:
+          visitor.hostname || "N/A",
+
+        // ==========================================
+        // BROWSER
+        // ==========================================
+
+        browser:
+          browserInfo.browser,
+
+        user_agent:
+          browserInfo.userAgent,
+
+        platform:
+          browserInfo.platform,
+
+        mobile:
+          browserInfo.mobile,
+
+        // ==========================================
+        // LANGUAGE
+        // ==========================================
+
+        language:
+          browserInfo.language,
+
+        languages:
+          browserInfo.languages,
+
+        // ==========================================
+        // SCREEN
+        // ==========================================
+
         screen_resolution:
           browserInfo.screenResolution,
 
         available_screen:
           browserInfo.availableScreenResolution,
 
-        viewport: browserInfo.viewport,
-
-        pixel_ratio:
-          browserInfo.pixelRatio,
+        viewport:
+          browserInfo.viewport,
 
         color_depth:
           browserInfo.colorDepth,
 
-        // -----------------------------
-        // Hardware
-        // -----------------------------
+        pixel_depth:
+          browserInfo.pixelDepth,
+
+        pixel_ratio:
+          browserInfo.pixelRatio,
+
+        // ==========================================
+        // HARDWARE
+        // ==========================================
+
         cpu_cores:
           browserInfo.cpuCores,
 
         device_memory:
           browserInfo.deviceMemory,
 
-        // -----------------------------
-        // Browser state
-        // -----------------------------
+        // ==========================================
+        // BROWSER STATE
+        // ==========================================
+
         cookies_enabled:
           browserInfo.cookiesEnabled,
 
@@ -393,9 +494,10 @@ const handleSubmit = async (e) => {
         do_not_track:
           browserInfo.doNotTrack,
 
-        // -----------------------------
-        // Network
-        // -----------------------------
+        // ==========================================
+        // NETWORK
+        // ==========================================
+
         connection_type:
           browserInfo.connectionType,
 
@@ -411,12 +513,16 @@ const handleSubmit = async (e) => {
         data_saver:
           browserInfo.dataSaver,
 
-        // -----------------------------
-        // Time
-        // -----------------------------
+        // ==========================================
+        // TIME
+        // ==========================================
+
         timezone:
           visitor.timezone ||
           browserInfo.timezone,
+
+        timezone_offset:
+          browserInfo.timezoneOffset,
 
         local_time:
           browserInfo.localTime,
@@ -424,197 +530,345 @@ const handleSubmit = async (e) => {
         utc_time:
           browserInfo.utcTime,
 
-        // -----------------------------
-        // Website
-        // -----------------------------
+        // ==========================================
+        // WEBSITE
+        // ==========================================
+
         page_url:
           browserInfo.pageUrl,
 
+        origin:
+          browserInfo.origin,
+
+        pathname:
+          browserInfo.pathname,
+
         referrer:
           browserInfo.referrer,
-      },
-      import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
-    );
+      };
 
-    setIsLoading(false);
+      // Useful while testing.
+      console.log(
+        "EmailJS template params:",
+        templateParams
+      );
 
-    showAlert({
-      show: true,
-      text: "Thanks for the message",
-      type: "success",
-    });
+      await emailjs.send(
+        import.meta.env
+          .VITE_APP_EMAILJS_SERVICE_ID,
 
-    alertTimeoutRef.current = setTimeout(() => {
-      hideAlert(false);
+        import.meta.env
+          .VITE_APP_EMAILJS_TEMPLATE_ID,
+
+        templateParams,
+
+        import.meta.env
+          .VITE_APP_EMAILJS_PUBLIC_KEY
+      );
+
+      // ==========================================
+      // SUCCESS
+      // ==========================================
+
+      showToast({
+        ok: true,
+        text: "Sent — I'll reply soon.",
+      });
 
       setForm({
         name: "",
         email: "",
         message: "",
       });
+    } catch (error) {
+      console.error(
+        "Failed to send contact form:",
+        error
+      );
 
-      setCurrentAnimation("idle");
-    }, 1500);
-  } catch (error) {
-    console.error(
-      "Failed to send contact form:",
-      error
-    );
+      // ==========================================
+      // ERROR
+      // ==========================================
 
-    setIsLoading(false);
-    setCurrentAnimation("idle");
+      showToast({
+        ok: false,
+        text: `Couldn't send. Email me at ${profile.email}.`,
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    showAlert({
-      show: true,
-      text: "Oops! It seems your message wasn't sent successfully. Try again or mail at: toakshh@gmail.com",
-      type: "danger",
-    });
-  }
-};
-
-  // --------------------------------------------------
-  // JSX
-  // --------------------------------------------------
   return (
-    <section className="relative flex md:flex-row flex-col max-container">
-      {alert.show && <Alert {...alert} />}
+    <section
+      id="contact"
+      className="relative py-28 sm:py-40"
+    >
+      <div className="container-x">
 
-      {/* -------------------------------------------
-          CONTACT FORM
-      -------------------------------------------- */}
-      <div className="flex-1 min-w-[50%] flex flex-col">
-        <h1 className="head-text">
-          Get in Touch
-        </h1>
+        {/* ========================================
+            SECTION HEADER
+        ========================================= */}
 
-        <form
-          ref={formRef}
-          className="w-full flex flex-col gap-7 mt-14"
-          onSubmit={handleSubmit}
+        <div className="flex items-center gap-4 label mb-12">
+          <span className="text-ember">
+            05
+          </span>
+
+          <span className="rule max-w-[60px]" />
+
+          <span>
+            Contact
+          </span>
+        </div>
+
+
+        {/* ========================================
+            TITLE
+        ========================================= */}
+
+        <RevealText
+          as="h2"
+          className="
+            display
+            font-light
+            text-paper
+            text-[clamp(2.4rem,8vw,6.5rem)]
+          "
+          lines={[
+            "Let's build",
+            <>
+              something{" "}
+              <span className="italic">
+                good.
+              </span>
+            </>,
+          ]}
+        />
+
+
+        {/* ========================================
+            CONTACT CONTENT
+        ========================================= */}
+
+        <div
+          className="
+            mt-16
+            grid
+            lg:grid-cols-[1fr_1fr]
+            gap-14
+            lg:gap-24
+            items-start
+          "
         >
-          {/* NAME */}
-          <div>
-            <label
-              htmlFor="name"
-              className="text-black-500 font-semibold"
+
+          {/* ======================================
+              CONTACT INFORMATION
+          ======================================= */}
+
+          <Reveal>
+            <div>
+
+              <a
+                href={`mailto:${profile.email}`}
+                data-cursor="hover"
+                className="
+                  ul-link
+                  display
+                  italic
+                  text-2xl
+                  sm:text-4xl
+                  text-paper
+                  break-all
+                "
+              >
+                {profile.email}
+              </a>
+
+
+              {/* --------------------------------
+                  PROFILE DETAILS
+              --------------------------------- */}
+
+              <div
+                className="
+                  mt-10
+                  grid
+                  grid-cols-2
+                  gap-y-6
+                  label
+                "
+              >
+
+                {/* Location */}
+
+                <div>
+                  <p className="text-paper-faint">
+                    Based in
+                  </p>
+
+                  <p
+                    className="
+                      text-paper
+                      mt-1
+                      normal-case
+                      tracking-normal
+                      font-sans
+                    "
+                  >
+                    {profile.location}
+                  </p>
+                </div>
+
+
+                {/* Availability */}
+
+                <div>
+                  <p className="text-paper-faint">
+                    Status
+                  </p>
+
+                  <p
+                    className="
+                      text-emerald-400
+                      mt-1
+                      normal-case
+                      tracking-normal
+                      font-sans
+                    "
+                  >
+                    ● {profile.availability}
+                  </p>
+                </div>
+
+
+                {/* Social Links */}
+
+                <div
+                  className="
+                    col-span-2
+                    flex
+                    gap-6
+                    pt-2
+                    flex-wrap
+                  "
+                >
+                  {socialLinks.map((social) => (
+                    <a
+                      key={social.name}
+                      href={social.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="hover"
+                      className="
+                        ul-link
+                        text-paper
+                        hover:text-ember
+                        transition-colors
+                      "
+                    >
+                      {social.name} ↗
+                    </a>
+                  ))}
+                </div>
+
+              </div>
+            </div>
+          </Reveal>
+
+
+          {/* ======================================
+              CONTACT FORM
+          ======================================= */}
+
+          <Reveal delay={120}>
+            <form
+              ref={formRef}
+              onSubmit={onSubmit}
+              className="space-y-8"
             >
-              Name
-            </label>
 
-            <input
-              id="name"
-              type="text"
-              name="name"
-              className="input"
-              value={form.name}
-              onChange={handleChange}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-              required
-              autoComplete="name"
-              placeholder="Enter your name"
-            />
-          </div>
+              {/* Name */}
 
-          {/* EMAIL */}
-          <div>
-            <label
-              htmlFor="email"
-              className="text-black-500 font-semibold"
-            >
-              Email
-            </label>
+              <Field
+                label="Name"
+                name="name"
+                value={form.name}
+                onChange={onChange}
+              />
 
-            <input
-              id="email"
-              type="email"
-              name="email"
-              className="input"
-              value={form.email}
-              onChange={handleChange}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-              required
-              autoComplete="email"
-              placeholder="Enter your email"
-            />
-          </div>
 
-          {/* MESSAGE */}
-          <div>
-            <label
-              htmlFor="message"
-              className="text-black-500 font-semibold"
-            >
-              Message
-            </label>
+              {/* Email */}
 
-            <textarea
-              id="message"
-              name="message"
-              rows={4}
-              className="textarea"
-              value={form.message}
-              onChange={handleChange}
-              onFocus={handleFocus}
-              onBlur={handleBlur}
-              required
-              autoComplete="off"
-              placeholder="Enter your message"
-            />
-          </div>
+              <Field
+                label="Email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={onChange}
+              />
 
-          {/* SUBMIT */}
-          <button
-            type="submit"
-            className="btn"
-            disabled={isLoading}
-            onFocus={handleFocus}
-            onBlur={handleBlur}
-          >
-            {isLoading
-              ? "Sending..."
-              : "Send Message"}
-          </button>
-        </form>
-      </div>
 
-      {/* -------------------------------------------
-          3D FOX
-      -------------------------------------------- */}
-      <div
-        className="
-          lg:w-1/2
-          w-full
-          lg:h-auto
-          md:h-[550px]
-          h-[350px]
-        "
-      >
-        <Canvas
-          camera={{
-            position: [0, 0, 5],
-            fov: 75,
-            near: 0.1,
-            far: 1000,
-          }}
-        >
-          <directionalLight
-            intensity={2.5}
-            position={[0, 0, 1]}
-          />
+              {/* Message */}
 
-          <ambientLight intensity={0.5} />
+              <Field
+                label="Message"
+                name="message"
+                textarea
+                value={form.message}
+                onChange={onChange}
+              />
 
-          <Suspense fallback={<Loader />}>
-            <Fox
-              currentAnimation={currentAnimation}
-              position={[0.5, 0.35, 0]}
-              rotation={[12.6, -0.6, 0]}
-              scale={[0.5, 0.5, 0.5]}
-            />
-          </Suspense>
-        </Canvas>
+
+              {/* Submit */}
+
+              <div
+                className="
+                  flex
+                  items-center
+                  gap-5
+                  flex-wrap
+                "
+              >
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  data-cursor="hover"
+                  className="
+                    btn-solid
+                    disabled:opacity-60
+                    disabled:cursor-not-allowed
+                  "
+                >
+                  {loading
+                    ? "Sending…"
+                    : "Send message →"}
+                </button>
+
+
+                {/* Toast */}
+
+                {toast && (
+                  <span
+                    className={`
+                      text-sm
+                      ${
+                        toast.ok
+                          ? "text-emerald-400"
+                          : "text-ember"
+                      }
+                    `}
+                  >
+                    {toast.text}
+                  </span>
+                )}
+
+              </div>
+            </form>
+          </Reveal>
+
+        </div>
       </div>
     </section>
   );
