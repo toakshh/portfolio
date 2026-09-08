@@ -308,136 +308,141 @@ const handleSubmit = async (e) => {
     const browserInfo = getBrowserInfo();
     const visitor = userInfo || {};
 
-    await emailjs.send(
-      import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
-      import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
-      {
-        // -----------------------------
-        // Sender
-        // -----------------------------
-        sender_name: form.name,
-        sender_email: form.email,
+    console.log("🔥 NEW CONTACT CODE RUNNING");
+console.log("🔥 FORM:", form);
+console.log("🔥 VISITOR:", visitor);
+console.log("🔥 BROWSER:", browserInfo);
 
-        // EmailJS header
-        from_name: form.name,
-        from_email: form.email,
-        reply_to: form.email,
+    // await emailjs.send(
+    //   import.meta.env.VITE_APP_EMAILJS_SERVICE_ID,
+    //   import.meta.env.VITE_APP_EMAILJS_TEMPLATE_ID,
+    //   {
+    //     // -----------------------------
+    //     // Sender
+    //     // -----------------------------
+    //     sender_name: form.name,
+    //     sender_email: form.email,
 
-        // -----------------------------
-        // Receiver
-        // -----------------------------
-        to_name: "Akshat",
-        to_email:
-          import.meta.env.VITE_APP_OWNER_EMAIL_ID,
+    //     // EmailJS header
+    //     from_name: form.name,
+    //     from_email: form.email,
+    //     reply_to: form.email,
 
-        // -----------------------------
-        // Message
-        // -----------------------------
-        message: form.message,
+    //     // -----------------------------
+    //     // Receiver
+    //     // -----------------------------
+    //     to_name: "Akshat",
+    //     to_email:
+    //       import.meta.env.VITE_APP_OWNER_EMAIL_ID,
 
-        // -----------------------------
-        // IP / Location
-        // -----------------------------
-        ip_address: visitor.ip || "N/A",
-        city: visitor.city || "N/A",
-        region: visitor.region || "N/A",
-        country: visitor.country || "N/A",
-        postal: visitor.postal || "N/A",
-        coordinates: visitor.loc || "N/A",
-        organization: visitor.org || "N/A",
-        hostname: visitor.hostname || "N/A",
+    //     // -----------------------------
+    //     // Message
+    //     // -----------------------------
+    //     message: form.message,
 
-        // -----------------------------
-        // Browser
-        // -----------------------------
-        browser: browserInfo.browser,
-        user_agent: browserInfo.userAgent,
-        platform: browserInfo.platform,
-        mobile: browserInfo.mobile,
+    //     // -----------------------------
+    //     // IP / Location
+    //     // -----------------------------
+    //     ip_address: visitor.ip || "N/A",
+    //     city: visitor.city || "N/A",
+    //     region: visitor.region || "N/A",
+    //     country: visitor.country || "N/A",
+    //     postal: visitor.postal || "N/A",
+    //     coordinates: visitor.loc || "N/A",
+    //     organization: visitor.org || "N/A",
+    //     hostname: visitor.hostname || "N/A",
 
-        language: browserInfo.language,
-        languages: browserInfo.languages,
+    //     // -----------------------------
+    //     // Browser
+    //     // -----------------------------
+    //     browser: browserInfo.browser,
+    //     user_agent: browserInfo.userAgent,
+    //     platform: browserInfo.platform,
+    //     mobile: browserInfo.mobile,
 
-        // -----------------------------
-        // Screen
-        // -----------------------------
-        screen_resolution:
-          browserInfo.screenResolution,
+    //     language: browserInfo.language,
+    //     languages: browserInfo.languages,
 
-        available_screen:
-          browserInfo.availableScreenResolution,
+    //     // -----------------------------
+    //     // Screen
+    //     // -----------------------------
+    //     screen_resolution:
+    //       browserInfo.screenResolution,
 
-        viewport: browserInfo.viewport,
+    //     available_screen:
+    //       browserInfo.availableScreenResolution,
 
-        pixel_ratio:
-          browserInfo.pixelRatio,
+    //     viewport: browserInfo.viewport,
 
-        color_depth:
-          browserInfo.colorDepth,
+    //     pixel_ratio:
+    //       browserInfo.pixelRatio,
 
-        // -----------------------------
-        // Hardware
-        // -----------------------------
-        cpu_cores:
-          browserInfo.cpuCores,
+    //     color_depth:
+    //       browserInfo.colorDepth,
 
-        device_memory:
-          browserInfo.deviceMemory,
+    //     // -----------------------------
+    //     // Hardware
+    //     // -----------------------------
+    //     cpu_cores:
+    //       browserInfo.cpuCores,
 
-        // -----------------------------
-        // Browser state
-        // -----------------------------
-        cookies_enabled:
-          browserInfo.cookiesEnabled,
+    //     device_memory:
+    //       browserInfo.deviceMemory,
 
-        online:
-          browserInfo.online,
+    //     // -----------------------------
+    //     // Browser state
+    //     // -----------------------------
+    //     cookies_enabled:
+    //       browserInfo.cookiesEnabled,
 
-        do_not_track:
-          browserInfo.doNotTrack,
+    //     online:
+    //       browserInfo.online,
 
-        // -----------------------------
-        // Network
-        // -----------------------------
-        connection_type:
-          browserInfo.connectionType,
+    //     do_not_track:
+    //       browserInfo.doNotTrack,
 
-        effective_connection:
-          browserInfo.effectiveConnection,
+    //     // -----------------------------
+    //     // Network
+    //     // -----------------------------
+    //     connection_type:
+    //       browserInfo.connectionType,
 
-        connection_speed:
-          browserInfo.connectionSpeed,
+    //     effective_connection:
+    //       browserInfo.effectiveConnection,
 
-        connection_rtt:
-          browserInfo.connectionRtt,
+    //     connection_speed:
+    //       browserInfo.connectionSpeed,
 
-        data_saver:
-          browserInfo.dataSaver,
+    //     connection_rtt:
+    //       browserInfo.connectionRtt,
 
-        // -----------------------------
-        // Time
-        // -----------------------------
-        timezone:
-          visitor.timezone ||
-          browserInfo.timezone,
+    //     data_saver:
+    //       browserInfo.dataSaver,
 
-        local_time:
-          browserInfo.localTime,
+    //     // -----------------------------
+    //     // Time
+    //     // -----------------------------
+    //     timezone:
+    //       visitor.timezone ||
+    //       browserInfo.timezone,
 
-        utc_time:
-          browserInfo.utcTime,
+    //     local_time:
+    //       browserInfo.localTime,
 
-        // -----------------------------
-        // Website
-        // -----------------------------
-        page_url:
-          browserInfo.pageUrl,
+    //     utc_time:
+    //       browserInfo.utcTime,
 
-        referrer:
-          browserInfo.referrer,
-      },
-      import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
-    );
+    //     // -----------------------------
+    //     // Website
+    //     // -----------------------------
+    //     page_url:
+    //       browserInfo.pageUrl,
+
+    //     referrer:
+    //       browserInfo.referrer,
+    //   },
+    //   import.meta.env.VITE_APP_EMAILJS_PUBLIC_KEY
+    // );
 
     setIsLoading(false);
 
