@@ -50,15 +50,37 @@ const Contact = () => {
     e.preventDefault();
     setIsLoading(true);
     setCurrentAnimation("hit");
-    const formattedMessage = `SENDER DETAILS:
-  - IP: ${userInfo.ip},
-  - Location: ${userInfo.loc},
-  - City: ${userInfo.city},
-  - Organization: ${userInfo.org}
+    const formattedMessage = `
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📬  NEW MESSAGE FROM YOUR PORTFOLIO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-    USER PLATFORM: ${navigator.userAgent}
+👤  SENDER INFO
+    Name    : ${form.name}
+    Email   : ${form.email}
 
-    SENDER MESSAGE: ${form.message}`;
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+💬  MESSAGE
+${form.message
+  .split("\n")
+  .map((line) => `    ${line}`)
+  .join("\n")}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+🌐  VISITOR DETAILS
+    IP Address   : ${userInfo?.ip ?? "N/A"}
+    Location     : ${userInfo?.city ?? "N/A"}${userInfo?.region ? `, ${userInfo.region}` : ""}${userInfo?.country ? ` (${userInfo.country})` : ""}
+    Coordinates  : ${userInfo?.loc ?? "N/A"}
+    Organisation : ${userInfo?.org ?? "N/A"}
+    Timezone     : ${userInfo?.timezone ?? "N/A"}
+
+🖥️  BROWSER / PLATFORM
+    ${navigator.userAgent}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    `;
 
     emailjs
       .send(
