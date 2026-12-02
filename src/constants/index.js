@@ -160,7 +160,7 @@ const gh = (name) => `https://github.com/toakshh/${name}`;
 
 export const featuredProjects = [
   {
-    name: "VidQA",
+    name: "Video Quality Analysis",
     tagline: "AI video quality analysis platform",
     description:
       "Reviews a video the way a continuity supervisor, sound editor, compliance reviewer and performance marketer would, then returns a scored report with timestamped findings, evidence frames and concrete fixes. Deterministic ffmpeg signal analysis runs alongside parallel Gemini reviewers, followed by cross-modal synthesis and claim verification to filter false positives. Fair-share job queue, B2B workspaces and API keys, and an eval harness that plants known defects in synthetic videos to measure recall.",
@@ -306,9 +306,10 @@ export const education = [
     note: "Project-based MERN engineering fellowship.",
   },
   {
-    title: "BA, English Literature",
+    // title: "BA, English Literature",
+    title: "BCA",
     org: "L.N.M University",
-    year: "",
+    year: "2018-2021",
     note: "",
   },
 ];
