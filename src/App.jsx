@@ -1,14 +1,22 @@
+import { Suspense, lazy, useEffect } from "react";
+import { Route, Routes, useLocation } from "react-router-dom";
 import Cursor from "./components/Cursor";
 import Grain from "./components/Grain";
 import ScrollProgress from "./components/ScrollProgress";
 import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import About from "./components/About";
-import Skills from "./components/Skills";
-import Experience from "./components/Experience";
-import Projects from "./components/Projects";
-import Contact from "./components/Contact";
 import Footer from "./components/Footer";
+import HomePage from "./pages/HomePage";
+
+const CaseStudy = lazy(() => import("./pages/CaseStudy"));
+
+/* New page, new scroll position; in-page hashes are handled by HomePage. */
+const ScrollReset = () => {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+};
 
 const App = () => {
   return (
@@ -16,15 +24,15 @@ const App = () => {
       <Grain />
       <ScrollProgress />
       <Cursor />
+      <ScrollReset />
       <Navbar />
-      <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Experience />
-        <Projects />
-        <Contact />
-      </main>
+      <Suspense fallback={<div className="min-h-screen" />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/work/:slug" element={<CaseStudy />} />
+          <Route path="*" element={<HomePage />} />
+        </Routes>
+      </Suspense>
       <Footer />
     </div>
   );

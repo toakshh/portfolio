@@ -612,7 +612,7 @@ const Contact = () => {
 
         <div className="flex items-center gap-4 label mb-12">
           <span className="text-ember">
-            05
+            06
           </span>
 
           <span className="rule max-w-[60px]" />

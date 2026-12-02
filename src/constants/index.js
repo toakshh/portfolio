@@ -33,6 +33,35 @@ export const profile = {
   availability: "Open to new opportunities",
 };
 
+/* Concrete, checkable claims for the hero. `href` points at the proof. */
+export const heroProofs = [
+  {
+    text: "A lip-sync engine that drives a 3D face from raw audio, frame by frame.",
+    href: "#lab",
+    cta: "Try it",
+  },
+  {
+    text: "An AI platform that reviews videos the way a post-production team would.",
+    href: "/work/video-quality-analysis",
+    cta: "Case study",
+  },
+  {
+    text: "A 3D browser shooter where every enemy is a key in a live Redis engine.",
+    href: "#projects",
+    cta: "See it",
+  },
+];
+
+/* "Now" strip in About. Keep it current: stale is worse than empty. */
+export const now = {
+  updated: "Dec 2026",
+  items: [
+    { label: "Building", text: "Video Quality Analysis: verification pass and B2B API." },
+    { label: "Shipping", text: "Refresh, an AI stylist app, on Android." },
+    { label: "Learning", text: "Agent orchestration and evaluation harnesses for LLM systems." },
+  ],
+};
+
 export const stats = [
   { value: 3.5, suffix: "+", label: "Years building" },
   { value: 65, suffix: "+", label: "Projects shipped" },
@@ -155,6 +184,9 @@ export const experiences = [
 /*
  * repo: public GitHub link. Omit it for private repos; the card then shows
  * "Private repo" instead of linking out.
+ * caseStudy: slug of a /work/:slug page (see src/content/caseStudies.js).
+ * demo: live, playable URL. media: { video, poster } under public/media; the
+ * card shows the poster and plays the muted loop on hover.
  */
 const gh = (name) => `https://github.com/toakshh/${name}`;
 
@@ -167,6 +199,8 @@ export const featuredProjects = [
     tags: ["Node.js", "React", "Gemini / Vertex AI", "ffmpeg", "SQLite", "Tailwind"],
     accent: "#22D3EE",
     highlight: "In progress",
+    caseStudy: "video-quality-analysis",
+    media: { video: "/media/video-quality-analysis.mp4", poster: "/media/video-quality-analysis.jpg" },
   },
   {
     name: "Refresh",
@@ -176,6 +210,7 @@ export const featuredProjects = [
     tags: ["React Native", "Expo", "Node.js", "MongoDB", "Gemini", "Docker"],
     accent: "#F472B6",
     highlight: "APK shipped",
+    caseStudy: "refresh",
   },
   {
     name: "KEYSPACE",
@@ -186,6 +221,7 @@ export const featuredProjects = [
     accent: "#FBBF24",
     repo: gh("k-redis3d"),
     highlight: "Redis emulator in-game",
+    media: { video: "/media/keyspace.mp4", poster: "/media/keyspace.jpg" },
   },
   {
     name: "Nightlife Infra",
@@ -326,5 +362,6 @@ export const navLinks = [
   { id: "skills", label: "Skills" },
   { id: "experience", label: "Experience" },
   { id: "projects", label: "Projects" },
+  { id: "lab", label: "Lab" },
   { id: "contact", label: "Contact" },
 ];

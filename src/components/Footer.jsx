@@ -1,14 +1,14 @@
 import { profile, navLinks, socialLinks } from "../constants";
+import useSectionNav from "../hooks/useSectionNav";
 
 const Footer = () => {
-  const go = (id) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const go = useSectionNav();
   return (
     <footer className="relative border-t border-paper/12">
       <div className="container-x py-16">
         <div className="flex flex-col lg:flex-row gap-12 lg:items-end lg:justify-between">
           <div>
-            <p className="label mb-4">Akshat Anand — {new Date().getFullYear()}</p>
+            <p className="label mb-4">Akshat Anand - {new Date().getFullYear()}</p>
             <button onClick={() => go("home")} className="display italic text-[clamp(2.5rem,7vw,5rem)] font-light text-paper leading-none">
               Let&apos;s talk<span className="text-ember">.</span>
             </button>

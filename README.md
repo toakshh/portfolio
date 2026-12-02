@@ -14,13 +14,15 @@ line-by-line heading reveals, a scroll-progress bar and smooth marquees.
 
 ## Sections
 
-- **Hero** — a custom shader "core": simplex-noise vertex displacement with
+- **Hero** - outcome-led copy with links to proof. The custom shader "core" loads only when the browser is idle (a CSS poster paints first), pauses off-screen and is skipped for reduced-motion, save-data and low-memory devices. It uses simplex-noise vertex displacement with
   recomputed normals, fresnel rim and a warm holographic palette, mouse-reactive,
   wrapped in an additive particle field. Oversized serif name with on-load reveal.
 - **About** — editorial statement with animated count-up statistics.
 - **Skills** — full-bleed logo marquee + categorized list with grayscale→colour hovers.
 - **Experience** — accordion timeline with quantified achievements + education strip.
-- **Projects** — editorial work-list with hover motion and a contextual "GitHub" cursor.
+- **Projects** - featured work with hover-to-play preview clips (poster first, video on demand), links to case studies, live demos and code, plus a "More work" grid.
+- **Lab** - a from-scratch, in-browser lip-sync demo: microphone or a synthetic formant voice, FFT feature extraction (`src/lib/lipsync.js`) and an SVG mouth driven per frame.
+- **Case studies** - long-form pages at `/work/:slug`, content in `src/content/caseStudies.js`.
 - **Contact** — big CTA with a minimal underline form (EmailJS).
 
 ## Tech

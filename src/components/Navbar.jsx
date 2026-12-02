@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { navLinks, profile } from "../constants";
 import Magnetic from "./Magnetic";
+import useSectionNav from "../hooks/useSectionNav";
 
 const Navbar = () => {
   const [active, setActive] = useState("home");
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const { pathname } = useLocation();
+  const scrollTo = useSectionNav();
 
   useEffect(() => {
     let last = window.scrollY;
@@ -30,12 +34,13 @@ const Navbar = () => {
       { rootMargin: "-45% 0px -50% 0px" }
     );
     sections.forEach((s) => obs.observe(s));
+    if (pathname !== "/") setActive("");
     return () => obs.disconnect();
-  }, []);
+  }, [pathname]);
 
   const go = (id) => {
     setOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    scrollTo(id);
   };
 
   return (

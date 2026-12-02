@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { profile, stats } from "../constants";
+import { profile, stats, now } from "../constants";
 import Reveal from "./Reveal";
 import RevealText from "./RevealText";
 import useReveal from "../hooks/useReveal";
@@ -60,8 +60,26 @@ const About = () => {
                 details of performance and motion on the frontend too.
               </p>
               <div className="flex flex-wrap gap-x-8 gap-y-3 pt-4 label">
-                <span>Currently — Metabrix Lab</span>
+                <span>Currently - Metabrix Lab</span>
                 <span className="text-emerald-400">● {profile.availability}</span>
+              </div>
+
+              <div className="mt-6 border border-paper/12">
+                <div className="flex items-center justify-between px-5 py-3 border-b border-paper/12 label">
+                  <span>Now</span>
+                  <span className="!text-[10px]">Updated {now.updated}</span>
+                </div>
+                <ul>
+                  {now.items.map((item) => (
+                    <li
+                      key={item.label}
+                      className="grid grid-cols-[90px_1fr] gap-4 px-5 py-3.5 border-b border-paper/12 last:border-b-0 text-base"
+                    >
+                      <span className="label !text-[10px] pt-1 text-ember">{item.label}</span>
+                      <span className="text-paper-dim leading-relaxed">{item.text}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </Reveal>

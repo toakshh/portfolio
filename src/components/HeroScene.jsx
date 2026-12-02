@@ -219,8 +219,16 @@ function Resize() {
   return null;
 }
 
-const HeroScene = () => {
+function Ready({ onReady }) {
+  useEffect(() => {
+    onReady?.();
+  }, [onReady]);
+  return null;
+}
+
+const HeroScene = ({ active = true, onReady }) => {
   const pointer = useRef({ x: 0, y: 0 });
+  const isSmall = typeof window !== "undefined" && window.innerWidth < 768;
 
   useEffect(() => {
     const onMove = (e) => {
@@ -234,14 +242,16 @@ const HeroScene = () => {
   return (
     <Canvas
       camera={{ position: [0, 0, 3.7], fov: 100 }}
-      dpr={[1, 1.8]}
+      dpr={isSmall ? [1, 1.4] : [1, 1.8]}
+      frameloop={active ? "always" : "never"}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
     >
       <Suspense fallback={null}>
         <Resize />
         <ambientLight intensity={0.6} />
         <Blob pointer={pointer} />
-        <Particles count={1400} pointer={pointer} />
+        <Particles count={isSmall ? 700 : 1400} pointer={pointer} />
+        <Ready onReady={onReady} />
       </Suspense>
     </Canvas>
   );
