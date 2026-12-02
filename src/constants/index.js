@@ -23,7 +23,7 @@ export const profile = {
   ],
   headline: "I build production AI platforms, real-time SDKs, and 3D web experiences.",
   summary:
-    "Software engineer with ~3 years of end-to-end ownership across frontend, backend, AI and SDK layers — from tokenizer internals to containerised production deploys. I ship multi-provider LLM systems, real-time streaming architectures, and npm-published TypeScript SDKs.",
+    "Software engineer with 3.5+ years of end-to-end ownership across frontend, backend, AI and 3D. I ship guarded multi-provider LLM pipelines, real-time streaming systems, payments and subscriptions, browser 3D tooling and full products from mobile app to deployed backend.",
   location: "Pune, Maharashtra, India",
   email: "toakshh@gmail.com",
   phone: "+91 9860997478",
@@ -34,7 +34,7 @@ export const profile = {
 };
 
 export const stats = [
-  { value: 3, suffix: "+", label: "Years building" },
+  { value: 3.5, suffix: "+", label: "Years building" },
   { value: 65, suffix: "+", label: "Projects shipped" },
   { value: 27, suffix: "+", label: "AI / LLM apps" },
   { value: 3, suffix: "", label: "npm-published SDKs" },
@@ -69,6 +69,7 @@ export const skills = [
   { name: "PostgreSQL", category: "Backend & Data", color: "#4169E1", icon: devicon("postgresql/postgresql-original.svg") },
   { name: "Prisma", category: "Backend & Data", color: "#ffffff", icon: simple("prisma", "ffffff") },
   { name: "Supabase", category: "Backend & Data", color: "#3ECF8E", icon: simple("supabase", "3ECF8E") },
+  { name: "FastAPI", category: "Backend & Data", color: "#009688", icon: devicon("fastapi/fastapi-original.svg") },
   { name: "REST / JWT", category: "Backend & Data", color: "#FB015B", icon: simple("jsonwebtokens", "ffffff") },
 
   // AI & LLM
@@ -83,6 +84,8 @@ export const skills = [
   { name: "Socket.IO", category: "Real-Time & SDK", color: "#ffffff", icon: simple("socketdotio", "ffffff") },
   { name: "WebSocket", category: "Real-Time & SDK", color: "#22D3EE", icon: null },
   { name: "WebAssembly", category: "Real-Time & SDK", color: "#654FF0", icon: simple("webassembly", "654FF0") },
+  { name: "Rust", category: "Real-Time & SDK", color: "#ffffff", icon: simple("rust", "ffffff") },
+  { name: "Web Audio API", category: "Real-Time & SDK", color: "#F472B6", icon: null },
   { name: "Rollup", category: "Real-Time & SDK", color: "#EC4A3F", icon: simple("rollupdotjs", "EC4A3F") },
   { name: "Webpack", category: "Real-Time & SDK", color: "#8DD6F9", icon: devicon("webpack/webpack-original.svg") },
   { name: "Electron", category: "Real-Time & SDK", color: "#47848F", icon: devicon("electron/electron-original.svg") },
@@ -93,25 +96,28 @@ export const skills = [
   { name: "Git", category: "DevOps & Platform", color: "#F05032", icon: devicon("git/git-original.svg") },
   { name: "React Native", category: "DevOps & Platform", color: "#61DAFB", icon: devicon("react/react-original.svg") },
   { name: "Expo", category: "DevOps & Platform", color: "#ffffff", icon: simple("expo", "ffffff") },
+  { name: "Flutter", category: "DevOps & Platform", color: "#02569B", icon: devicon("flutter/flutter-original.svg") },
   { name: "Python", category: "DevOps & Platform", color: "#3776AB", icon: devicon("python/python-original.svg") },
 ];
 
 export const experiences = [
   {
-    title: "Web Developer",
+    title: "Software Engineer",
     company: "Metabrix Lab",
-    date: "Aug 2025 — Present",
+    date: "Aug 2025 - Present",
     location: "Full-time",
     accent: "#22D3EE",
     summary:
-      "Owning system design and the AI/real-time layer across production analytics dashboards.",
+      "End-to-end ownership of production AI, real-time and 3D systems: from the audio engine and the LLM pipeline to payments and deploys.",
     points: [
-      "Cut dashboard load time 40% by replacing a monolithic polling architecture with event-driven Node.js microservices containerised in Docker, across 3 production dashboards.",
-      "Shipped zero-downtime deploys over 10+ releases via GitHub Actions CI/CD with automated test gates and Docker image versioning.",
-      "Drove a 30% sprint-throughput increase in two Agile cycles by leading system-design decisions and rolling out modular frontend standards adopted team-wide.",
-      "Reduced analyst review time 25% with a multi-provider LLM + TTS system (OpenAI, Gemini) — real-time streaming and latency metrics integrated via LangChain, no page reloads.",
+      "Built a real-time lip-sync engine from scratch: drives 3D character mouth shapes frame by frame from live audio waveform analysis, with no pre-baked phoneme data and no third-party lip-sync SDK.",
+      "Shipped a 3D avatar configurator: runtime customisation of a live Three.js avatar (skin and hair colour, material swaps, lighting, animation switching) without rebuilding the scene.",
+      "Integrated payments end to end: checkout and subscription flows with server-side verification and webhook-driven entitlements across renewals, failures and retries.",
+      "Added guardrails to the production AI pipeline: input/output filtering against prompt injection and unsafe generations, plus multi-provider fallback (OpenAI, Gemini) so a provider outage degrades instead of breaking a session.",
+      "Reduced analyst review time 25% with multi-provider LLM + TTS token streaming over an event-driven Node.js pipeline with per-provider latency instrumentation (LangChain).",
+      "Cut dashboard load time 40% by replacing monolithic polling with event-driven services across 3 dashboards; zero-downtime deploys over 10+ releases via GitHub Actions CI/CD with test gates and Docker image versioning.",
     ],
-    tags: ["Node.js", "Docker", "LangChain", "OpenAI", "Gemini", "CI/CD"],
+    tags: ["Node.js", "TypeScript", "Three.js", "Web Audio", "LangChain", "OpenAI", "Gemini", "Payments", "Docker", "CI/CD"],
   },
   {
     title: "Freelance Software Engineer",
@@ -146,87 +152,143 @@ export const experiences = [
   },
 ];
 
+/*
+ * repo: public GitHub link. Omit it for private repos; the card then shows
+ * "Private repo" instead of linking out.
+ */
+const gh = (name) => `https://github.com/toakshh/${name}`;
+
 export const featuredProjects = [
   {
-    name: "Ultron AI Ecosystem",
-    tagline: "Real-time AI vision SDK + multi-surface clients",
+    name: "VidQA",
+    tagline: "AI video quality analysis platform",
     description:
-      "Official JS/TS SDK (Rollup-bundled, npm-published) for real-time AI vision, screen commentary, session management and TTS. WebSocket / Socket.IO transport, JWT auth and streaming interfaces across React and Electron — fully containerised with Docker and shipped via GitHub Actions CI/CD.",
-    tags: ["TypeScript", "Socket.IO", "Electron", "OpenAI", "Rollup", "Docker"],
+      "Reviews a video the way a continuity supervisor, sound editor, compliance reviewer and performance marketer would, then returns a scored report with timestamped findings, evidence frames and concrete fixes. Deterministic ffmpeg signal analysis runs alongside parallel Gemini reviewers, followed by cross-modal synthesis and claim verification to filter false positives. Fair-share job queue, B2B workspaces and API keys, and an eval harness that plants known defects in synthetic videos to measure recall.",
+    tags: ["Node.js", "React", "Gemini / Vertex AI", "ffmpeg", "SQLite", "Tailwind"],
     accent: "#22D3EE",
-    link: "https://github.com/toakshh",
-    highlight: "npm-published SDK",
+    highlight: "In progress",
   },
   {
-    name: "AI RAG & Data Pipeline",
-    tagline: "Context-aware retrieval backend",
+    name: "Refresh",
+    tagline: "AI personal stylist, shipped as an Android app",
     description:
-      "Context-aware AI chatbot backend with a Pinecone vector store, LangChain RAG orchestration and OpenAI embeddings. JWT-secured Express API on MongoDB, delivering 50% faster semantic retrieval versus keyword baselines.",
-    tags: ["LangChain", "Pinecone", "OpenAI", "Express", "MongoDB"],
-    accent: "#A78BFA",
-    link: "https://github.com/toakshh",
-    highlight: "50% faster retrieval",
-  },
-  {
-    name: "Video Frame Analyzer SDK",
-    tagline: "WASM perceptual hashing & SSIM",
-    description:
-      "Real-time video-frame analysis SDK built on WebAssembly for perceptual hashing and SSIM comparison. TypeScript-first with a full build pipeline (build:wasm, build:all) and a browser-compatible demo harness.",
-    tags: ["WebAssembly", "TypeScript", "Rollup", "Computer Vision"],
+      "Studies a user's colouring, proportions, personality and closet, then dresses them daily and redesigns their rooms. Camera try-on, AI closet tagging, trend research with Google Search grounding, guided 360° room capture with server-side panorama stitching, and plan-based feature entitlements. Expo / React Native app on a Node.js + MongoDB API with Gemini job workers, deployed with Docker and Caddy.",
+    tags: ["React Native", "Expo", "Node.js", "MongoDB", "Gemini", "Docker"],
     accent: "#F472B6",
-    link: "https://github.com/toakshh",
-    highlight: "WASM-powered",
+    highlight: "APK shipped",
+  },
+  {
+    name: "KEYSPACE",
+    tagline: "3D browser FPS that teaches Redis",
+    description:
+      "A first-person shooter in the browser where every enemy, door and boss is backed by keys in a live, in-game Redis 7.4 emulator. Fight with a rifle and with SET, EXPIRE, ZPOPMAX and XAUTOCLAIM from an in-game terminal. Ten missions map Redis to production patterns: cache-aside, rate limiting, queues, streams with consumer groups, Lua, locks and failover.",
+    tags: ["Three.js", "WebGL2", "JavaScript", "Redis", "Vite"],
+    accent: "#FBBF24",
+    repo: gh("k-redis3d"),
+    highlight: "Redis emulator in-game",
+  },
+  {
+    name: "Nightlife Infra",
+    tagline: "Real-time nightlife discovery and bookings",
+    description:
+      "Know the vibe before you arrive. Flutter app with a live venue feed, map energy heatmap, table and guestlist bookings with QR passes, rewards and a role-gated venue mode. Supabase backend with row-level security, Edge Functions and a confidence-gated energy score, plus a Next.js analytics console for club admins.",
+    tags: ["Flutter", "Riverpod", "Supabase", "PostgreSQL", "Next.js"],
+    accent: "#A78BFA",
+    highlight: "4 cities at launch",
+  },
+  {
+    name: "VisionAI OS",
+    tagline: "Edge computer-vision platform for schools",
+    description:
+      "Attendance, movement, safety and exam assist on top of an evidence-first identity fusion engine. An on-premise edge node turns camera frames into reviewable events, so raw video never leaves the site. Role-based access with 2FA, Ed25519-signed OTA releases, AES-GCM encryption of PII at rest and a full simulated school day for demos.",
+    tags: ["Python", "FastAPI", "SQLAlchemy", "WebSocket", "Computer Vision"],
+    accent: "#3ECF8E",
+    highlight: "Privacy-first edge",
+  },
+  {
+    name: "Requestceptor",
+    tagline: "Network interception and API security suite",
+    description:
+      "Seven Node.js services that capture, rewrite and replay HTTP traffic through a MITM proxy, with a declarative match/action rule engine, a live WebSocket traffic console, fuzzing, load testing and an 11-module vulnerability scanner (SQLi, XSS, SSRF, IDOR, CORS, CSP, auth, TLS).",
+    tags: ["Node.js", "Microservices", "WebSocket", "Security"],
+    accent: "#60A5FA",
+    repo: gh("Requestcepter"),
+    highlight: "11-module scanner",
   },
 ];
 
 export const projects = [
   {
-    name: "Network Interceptor Suite",
+    name: "AI Esports Commentator",
     description:
-      "Microservices traffic-interception & replay platform (@nis/* gateway, proxy, CA, scan, replay services) for inspecting and rewriting network traffic.",
-    tags: ["Node.js", "Microservices", "TypeScript"],
-    accent: "#22D3EE",
-    link: "https://github.com/toakshh",
+      "Live caster-style commentary for CS2 and Valorant: screen capture with frame dedup, GPT-4o Vision and TTS in a ~700 ms frame-to-audio pipeline.",
+    tags: ["React", "WebSocket", "GPT-4o", "TTS"],
   },
   {
-    name: "Apple Landing (3D)",
+    name: "Video Frame Analyzer SDK",
     description:
-      "Immersive product landing page with an interactive Three.js scene, GSAP scroll choreography and Zustand state — a showcase of WebGL motion design.",
-    tags: ["React", "Three.js", "GSAP", "Zustand"],
-    accent: "#A78BFA",
-    link: "https://github.com/toakshh",
+      "WebAssembly SDK for perceptual hashing and SSIM frame comparison, with a TypeScript fallback and a React hook.",
+    tags: ["Rust", "WebAssembly", "TypeScript"],
   },
   {
-    name: "Car Commerce",
+    name: "Portify",
     description:
-      "Next.js car marketplace with Prisma data layer and Gemini-powered listing assistance, server-rendered for SEO and speed.",
-    tags: ["Next.js", "Prisma", "Gemini"],
-    accent: "#3ECF8E",
-    link: "https://github.com/toakshh",
+      "Cloud service and CLI that turns web builds into native Android (APK) and Windows (EXE) apps via Tauri v2, with incremental builds and an isolated build queue.",
+    tags: ["Tauri v2", "Rust", "Node.js", "CLI"],
   },
   {
-    name: "Parkbnb",
+    name: "GitLab Secrets Scanner",
     description:
-      "React Native + Expo parking-spot marketplace with real-time availability over Socket.IO and Zustand-managed booking flow.",
-    tags: ["React Native", "Expo", "Socket.IO"],
-    accent: "#F472B6",
-    link: "https://github.com/toakshh",
+      "Scans a GitLab user's or group's public repos for committed secrets and sensitive files, with severity rules and PDF reports.",
+    tags: ["Node.js", "React", "Security"],
+  },
+  {
+    name: "3D Product Configurator",
+    description:
+      "Load, customise and optimise GLB/GLTF assets in the browser with glTF Transform and MeshOptimizer.",
+    tags: ["React", "Three.js", "WebGL"],
+    repo: gh("3js-configurator"),
+  },
+  {
+    name: "Numerologist AI",
+    description:
+      "One Next.js codebase shipped to web and native via Capacitor, behind a hardened Express proxy that keeps the OpenAI key server-side.",
+    tags: ["Next.js", "Capacitor", "OpenAI"],
+    repo: gh("numerologistai"),
+  },
+  {
+    name: "ChatBranch",
+    description:
+      "Chrome MV3 extension to branch ChatGPT, Claude and Gemini conversations while carrying context across tabs.",
+    tags: ["TypeScript", "React", "Chrome MV3"],
+    repo: gh("chat-branching"),
+  },
+  {
+    name: "Ultron AI SDK",
+    description:
+      "JS/TS SDK for real-time AI vision, screen commentary, sessions and TTS over WebSocket, bundled with Rollup.",
+    tags: ["TypeScript", "Socket.IO", "Rollup"],
   },
   {
     name: "RAG Explorer",
     description:
-      "Interactive front-end for visualising retrieval-augmented generation — inspect chunks, embeddings and similarity scoring as queries run.",
+      "Visualise retrieval-augmented generation: inspect chunks, embeddings and similarity scores as queries run.",
     tags: ["React", "Vite", "RAG"],
-    accent: "#FBBF24",
-    link: "https://github.com/toakshh",
+    repo: gh("explore-rag"),
   },
   {
     name: "Personal Tokenizer",
     description:
-      "A tokenizer built from scratch to understand LLM internals — encoding/decoding, vocab building and byte-pair merges, written in TypeScript.",
-    tags: ["TypeScript", "Node.js", "LLM internals"],
-    accent: "#60A5FA",
-    link: "https://github.com/toakshh",
+      "A byte-pair tokenizer written from scratch to understand LLM internals: vocab building, merges, encode and decode.",
+    tags: ["TypeScript", "LLM internals"],
+    repo: gh("tokenization_unique"),
+  },
+  {
+    name: "Car Commerce",
+    description:
+      "Next.js car marketplace with a Prisma data layer and Gemini-powered listing assistance.",
+    tags: ["Next.js", "Prisma", "Gemini"],
+    repo: gh("car-commerce"),
   },
 ];
 

@@ -6,12 +6,14 @@ const Navbar = () => {
   const [active, setActive] = useState("home");
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       setHidden(y > 140 && y > last);
+      setScrolled(y > 40);
       last = y;
     };
     addEventListener("scroll", onScroll, { passive: true });
@@ -38,8 +40,12 @@ const Navbar = () => {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-transform duration-500 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-[transform,background-color,border-color] duration-500 border-b ${
         hidden ? "-translate-y-full" : "translate-y-0"
+      } ${
+        scrolled || open
+          ? "bg-ink/80 backdrop-blur-md border-paper/10"
+          : "bg-transparent border-transparent"
       }`}
     >
       <div className="container-x flex items-center justify-between py-5">

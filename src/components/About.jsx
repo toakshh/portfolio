@@ -14,7 +14,8 @@ const Counter = ({ value, suffix }) => {
     const start = performance.now();
     const tick = (now) => {
       const p = Math.min((now - start) / 1300, 1);
-      setN(Math.round((1 - Math.pow(1 - p, 3)) * value));
+      const decimals = (String(value).split(".")[1] || "").length;
+      setN(((1 - Math.pow(1 - p, 3)) * value).toFixed(decimals));
       if (p < 1) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
